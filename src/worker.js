@@ -65,7 +65,35 @@ async function init(env) {
   for (const m of MIGRATIONS) { try { await env.DB.prepare(m).run(); } catch (e) { /* déjà appliquée */ } }
   const ins = env.DB.prepare("INSERT OR IGNORE INTO docs (k, v) VALUES (?, ?)");
   await env.DB.batch(DOCS.map((k) => ins.bind(k, JSON.stringify(SEED[k]))));
+  try { await majContenus2027(env); } catch (e) { /* sans gravité */ }
   pret = true;
+}
+// Mise à jour 2027 : 4 groupes le soir, Kids du rock à prix libre. Ne touche qu'aux contenus encore à l'état de modèle.
+const MODELE = (n) => /^\s*\[.*\]\s*$/.test(n || "");
+async function majContenus2027(env) {
+  const d = await docs(env, ["groupes", "campagnes"]);
+  const ecr = [];
+  const soir = d.groupes.filter((g) => g.type !== "Kids du rock");
+  if (soir.length === 3 && soir.every((g) => MODELE(g.nom))) {
+    const kids = d.groupes.filter((g) => g.type === "Kids du rock");
+    ecr.push(["groupes", [...kids, ...SEED.groupes.filter((g) => g.type !== "Kids du rock")]]);
+  }
+  const REMP = [
+    ["Les Kids du rock restent gratuits le samedi après-midi.", "Les Kids du rock restent à prix libre le samedi après-midi."],
+    ["les trois groupes du samedi soir : un groupe local et deux groupes nationaux.", "les quatre groupes du samedi soir."],
+    ["Trois groupes, une heure de rock en plus.", "Quatre groupes, une heure de rock en plus."],
+    ["• [Tête d'affiche]\n• [Groupe national]\n• [Groupe local]", "• [Tête d'affiche]\n• [Groupe national]\n• [Groupe national]\n• [Groupe local]"],
+    ["toujours gratuits.", "toujours à prix libre. Bar et restauration sur place."],
+  ];
+  let modif = false;
+  const camp = d.campagnes.map((c) => {
+    if (c.statut !== "Brouillon") return c;
+    const n = { ...c };
+    for (const champ of ["pre", "texte", "objet", "titre"]) for (const [x, y] of REMP) if (typeof n[champ] === "string" && n[champ].includes(x)) { n[champ] = n[champ].split(x).join(y); modif = true; }
+    return n;
+  });
+  if (modif) ecr.push(["campagnes", camp]);
+  if (ecr.length) await env.DB.batch(ecr.map(([k, v]) => env.DB.prepare("INSERT OR REPLACE INTO docs (k, v) VALUES (?, ?)").bind(k, JSON.stringify(v))));
 }
 async function doc(env, k) {
   const r = await env.DB.prepare("SELECT v FROM docs WHERE k = ?").bind(k).first();
@@ -878,7 +906,8 @@ async function api(req, env, url) {
   const p = url.pathname.replace(/\/+$/, ""), m = req.method;
   if (p === "/api/desinscription") return routeDesinscription(env, req, url);
   if (p === "/api/public" && m === "GET") return routePublic(env);
-  if (p === "/api/inscription" && m === "POST") return routeInscription(env, req);
+  // Inscriptions bénévoles en ligne fermées : les bénévoles sont ajoutés par l'équipe depuis l'admin
+  if (p === "/api/inscription" && m === "POST") return json({ erreur: "Les inscriptions bénévoles en ligne sont fermées. Écris à contact@2sdr.fr." }, 410);
   if (p === "/api/newsletter" && m === "POST") return routeNewsletter(env, req);
   if (p === "/api/login" && m === "POST") return routeLogin(env, req);
   if (p === "/api/logout" && m === "POST") return routeLogout(env, req);
