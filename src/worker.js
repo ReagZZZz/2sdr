@@ -939,9 +939,85 @@ async function api(req, env, url) {
   return erreur("Adresse inconnue.", 404);
 }
 
+// ===== Référencement Google =====
+const PRIVEES = ["/admin", "/benevoles", "/tresorerie", "/gestion-mecenes", "/connexion", "/mot-de-passe"];
+function robots(site) {
+  return `User-agent: *\nAllow: /\n${PRIVEES.map((p) => `Disallow: ${p}`).join("\n")}\nDisallow: /api/\n\nSitemap: ${site}/sitemap.xml\n`;
+}
+function sitemap(site) {
+  const pages = [["/", "weekly", "1.0"], ["/mecenat", "monthly", "0.6"], ["/mentions-legales", "yearly", "0.2"], ["/confidentialite", "yearly", "0.2"]];
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages
+    .map(([p, f, pr]) => `  <url><loc>${site}${p}</loc><changefreq>${f}</changefreq><priority>${pr}</priority></url>`)
+    .join("\n")}\n</urlset>\n`;
+}
+// Décalage horaire de Paris à une date donnée (heure d'été jusqu'au dernier dimanche d'octobre)
+function decalageParis(dateIso, heure) {
+  const d = new Date(`${dateIso}T12:00:00Z`);
+  const an = d.getUTCFullYear();
+  const dernierDim = (m) => { const x = new Date(Date.UTC(an, m + 1, 0)); x.setUTCDate(x.getUTCDate() - x.getUTCDay()); return x; };
+  const t = new Date(`${dateIso}T${heure || "12:00"}:00Z`);
+  return t >= dernierDim(2) && t < new Date(dernierDim(9).getTime() + 3600e3) ? "+02:00" : "+01:00";
+}
+const prixNombre = (s) => { const m = String(s || "").replace(",", ".").match(/\d+(\.\d+)?/); return m ? m[0] : null; };
+async function donneesEvenement(env, site) {
+  let params = SEED.params, groupes = [], asso = SEED.asso;
+  try { await init(env); ({ params, groupes, asso } = await docs(env, ["params", "groupes", "asso"])); } catch (e) { /* valeurs par défaut */ }
+  const date = params.date || "2027-10-30";
+  const lendemain = new Date(Date.parse(date + "T12:00:00Z") + 864e5).toISOString().slice(0, 10);
+  const kids = groupes.find((g) => g.type === "Kids du rock");
+  const debut = (kids && kids.heure) || "14:00";
+  const vrais = groupes.filter((g) => g.nom && !MODELE(g.nom));
+  const orga = { "@type": "Organization", "@id": site + "/#asso", name: asso.nom || "Les Saints Sauveurs du Rock", url: site + "/", logo: site + "/icone-512.png", email: "contact@2sdr.fr" };
+  const ev = {
+    "@type": "MusicEvent",
+    "@id": site + "/#festival",
+    name: "2SDR, Les Saints Sauveurs du Rock : 19e édition",
+    description: "Festival rock associatif à Saint-Sauveur-Lendelin, la nuit du passage à l'heure d'hiver : les Kids du rock à prix libre l'après-midi, quatre groupes en concert le soir, bar et restauration sur place.",
+    startDate: `${date}T${debut}:00${decalageParis(date, debut)}`,
+    endDate: `${lendemain}T03:00:00+01:00`,
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    inLanguage: "fr",
+    image: [site + "/partage-2sdr.jpg"],
+    url: site + "/",
+    location: {
+      "@type": "Place",
+      name: "Espace Culturel",
+      address: { "@type": "PostalAddress", streetAddress: "Rue Chesnée", postalCode: "50490", addressLocality: "Saint-Sauveur-Lendelin", addressRegion: "Normandie", addressCountry: "FR" },
+    },
+    organizer: { "@id": site + "/#asso" },
+  };
+  if (vrais.length) ev.performer = vrais.map((g) => ({ "@type": "MusicGroup", name: g.nom }));
+  if (/^https?:\/\//.test(params.billetterie || "")) {
+    const offre = { "@type": "Offer", url: params.billetterie, priceCurrency: "EUR", availability: "https://schema.org/InStock" };
+    const p = prixNombre(params.prix_soiree);
+    if (p) offre.price = p;
+    ev.offers = offre;
+  }
+  return { "@context": "https://schema.org", "@graph": [orga, { "@type": "WebSite", "@id": site + "/#site", name: "2SDR", url: site + "/", inLanguage: "fr", publisher: { "@id": site + "/#asso" } }, ev] };
+}
+async function accueil(req, env) {
+  const site = (env.SITE_URL || new URL(req.url).origin).replace(/\/$/, "");
+  const page = await env.ASSETS.fetch(new Request(new URL("/", req.url), req));
+  if (!page.ok || !(page.headers.get("content-type") || "").includes("text/html")) return page;
+  const ld = JSON.stringify(await donneesEvenement(env, site)).replace(/</g, "\\u003c");
+  return new HTMLRewriter()
+    .on('meta[property="og:url"]', { element: (e) => e.setAttribute("content", site + "/") })
+    .on('meta[property="og:image"]', { element: (e) => e.setAttribute("content", site + "/partage-2sdr.jpg") })
+    .on("head", { element: (e) => e.append(`<link rel="canonical" href="${site}/">\n<script type="application/ld+json">${ld}</script>\n`, { html: true }) })
+    .transform(page);
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    const site = (env.SITE_URL || url.origin).replace(/\/$/, "");
+    if (url.pathname === "/robots.txt") return new Response(robots(site), { headers: { "content-type": "text/plain; charset=utf-8" } });
+    if (url.pathname === "/sitemap.xml") return new Response(sitemap(site), { headers: { "content-type": "application/xml; charset=utf-8" } });
+    if (url.pathname === "/" || url.pathname === "/index.html") {
+      if (url.pathname === "/index.html") return Response.redirect(site + "/", 301);
+      try { return await accueil(req, env); } catch (e) { console.error(e); return env.ASSETS.fetch(req); }
+    }
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(req);
     try {
       await init(env);

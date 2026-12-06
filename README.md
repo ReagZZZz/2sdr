@@ -41,9 +41,13 @@ npx wrangler dev
 
 Code serveur : `src/worker.js` (API), `src/mails.js` (gabarits d'e-mails), `src/seed.js` (données de départ).
 
-## Partage et domaine
+## Partage, domaine et Google
 
-L'adresse du site figure dans les balises de partage (`og:url`, `og:image`) de `public/index.html` et `public/mecenat.html`, et dans `SITE_URL` (`wrangler.jsonc`). À mettre à jour le jour où le domaine 2sdr.fr est branché.
+Pour l'accueil, le serveur remplit lui-même l'adresse du site (`og:url`, `og:image`, `canonical`) à partir de `SITE_URL` (`wrangler.jsonc`). Il y ajoute aussi la fiche « événement » lue par Google (schema.org `MusicEvent`). Cette fiche reprend la date, les horaires des Kids du rock, les vrais noms de groupes dès qu'ils remplacent les crochets, ainsi que le lien et le prix de la billetterie dès qu'ils sont saisis dans l'admin.
+
+`/robots.txt` et `/sitemap.xml` sont générés à partir de `SITE_URL`. Les pages privées (admin, bénévoles, trésorerie, gestion des mécènes, connexion, mot de passe) portent `noindex`.
+
+Le jour où 2sdr.fr est branché, mets à jour `SITE_URL` et les balises de partage de `public/mecenat.html`.
 
 ## Vidéos Rewind
 
