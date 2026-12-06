@@ -211,6 +211,7 @@ section{padding:clamp(64px,8vw,112px) 0}
 /* Merch */
 .merch-public{background:var(--graphite)}
 .merch-public .produit{background:var(--noir)}
+a.produit{text-decoration:none;color:inherit}
 .merch-tete{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
 .produits{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:40px}
 @media (max-width:560px){.produits{grid-template-columns:repeat(2,1fr)}}
@@ -693,7 +694,7 @@ dialog.lecteur[open]::backdrop{animation:fondu .25s var(--ease-out)}
     <div class="merch-tete">
       <div><h2 id="t-merch" class="h2">Le merch</h2>
       <p class="intro">Repars avec les couleurs des Saints Sauveurs. Tout est en vente au stand merch le soir du festival.</p></div>
-      <a href="mailto:contact@2sdr.fr?subject=Pr%C3%A9commande%20merch%202SDR" class="btn btn-rouge">Précommander par e-mail</a>
+      <a href="mailto:contact@2sdr.fr?subject=Pr%C3%A9commande%20merch%202SDR" class="btn btn-rouge" id="merch-cta">Précommander par e-mail</a>
     </div>
     <div class="produits" id="produits">
       <article class="produit"><div class="visu"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M40 14 18 26l8 18 10-5v66h48V39l10 5 8-18-22-12c-2 8-10 12-20 12s-18-4-20-12z" fill="#111" stroke="#555"/><text x="60" y="68" text-anchor="middle" font-family="'Big Shoulders Display',Impact,'Arial Narrow',Arial,sans-serif" font-weight="900" font-size="20" fill="#E30613">2SDR</text></svg></div><h3>T-shirt 2SDR</h3><div class="p-bas"><span>S au XXL</span><b>15&nbsp;€</b></div></article>
@@ -701,7 +702,7 @@ dialog.lecteur[open]::backdrop{animation:fondu .25s var(--ease-out)}
       <article class="produit"><div class="visu"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M44 16c0-6 32-6 32 0l26 14 8 40-12 4-6-24v66H28V50l-6 24-12-4 8-40z" fill="#111" stroke="#555"/><path d="M46 16c2 14 26 14 28 0" fill="none" stroke="#555" stroke-width="2"/><text x="60" y="68" text-anchor="middle" font-family="'Big Shoulders Display',Impact,'Arial Narrow',Arial,sans-serif" font-weight="900" font-size="18" fill="#E30613">2SDR</text></svg></div><h3>Sweat à capuche</h3><div class="p-bas"><span>S au XXL</span><b>35&nbsp;€</b></div></article>
       <article class="produit"><div class="visu"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M44 34c0-16 32-16 32 0" fill="none" stroke="#D9D4CC" stroke-width="5"/><rect x="28" y="34" width="64" height="72" rx="4" fill="#D9D4CC"/><text x="60" y="78" text-anchor="middle" font-family="'Big Shoulders Display',Impact,'Arial Narrow',Arial,sans-serif" font-weight="900" font-size="20" fill="#000">2SDR</text></svg></div><h3>Tote bag</h3><div class="p-bas"><span>Taille unique</span><b>8&nbsp;€</b></div></article>
     </div>
-    <p class="merch-note">Paiement au stand merch le soir du festival. Pour réserver une taille, écris-nous.</p>
+    <p class="merch-note" id="merch-note">Paiement au stand merch le soir du festival. Pour réserver une taille, écris-nous.</p>
   </div>
 </section>
 
@@ -788,6 +789,7 @@ dialog.lecteur[open]::backdrop{animation:fondu .25s var(--ease-out)}
 
 <script src="api.js"></script>
 <script src="mecenes.js"></script>
+<script src="visu-merch.js"></script>
 <script>
 /* ===== Données par défaut (remplacées par celles de l'admin au chargement) ===== */
 const PROGRAMME = [
@@ -973,23 +975,16 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden)ouvri
 }
 
 /* ===== Merch : catalogue de l'admin ===== */
-const FONTE_SVG="'Big Shoulders Display',Impact,'Arial Narrow',Arial,sans-serif";
-function visuMerch(a,v){const n=(a+" "+v).toLowerCase(),rouge=/rouge|red/.test(n),blanc=/blanc|écru|ecru|naturel/.test(n);
-  const fond=rouge?"#E30613":blanc?"#D9D4CC":"#111",txt=rouge?"#000":blanc?"#000":"#E30613";
-  if(/sweat|hoodie|capuche/.test(n))return `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M44 16c0-6 32-6 32 0l26 14 8 40-12 4-6-24v66H28V50l-6 24-12-4 8-40z" fill="${fond}" stroke="#555"/><path d="M46 16c2 14 26 14 28 0" fill="none" stroke="#555" stroke-width="2"/><text x="60" y="68" text-anchor="middle" font-family="${FONTE_SVG}" font-weight="900" font-size="18" fill="${txt}">2SDR</text></svg>`;
-  if(/tote|sac/.test(n))return `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M44 34c0-16 32-16 32 0" fill="none" stroke="#D9D4CC" stroke-width="5"/><rect x="28" y="34" width="64" height="72" rx="4" fill="#D9D4CC"/><text x="60" y="78" text-anchor="middle" font-family="${FONTE_SVG}" font-weight="900" font-size="20" fill="#000">2SDR</text></svg>`;
-  if(/casquette|cap/.test(n))return `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M20 72c0-26 18-40 40-40s40 14 40 40z" fill="${fond}" stroke="#555"/><path d="M14 72h70c14 0 24 6 26 12H14z" fill="${fond}" stroke="#555"/><text x="60" y="64" text-anchor="middle" font-family="${FONTE_SVG}" font-weight="900" font-size="16" fill="${txt}">2SDR</text></svg>`;
-  return `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M40 14 18 26l8 18 10-5v66h48V39l10 5 8-18-22-12c-2 8-10 12-20 12s-18-4-20-12z" fill="${fond}" stroke="#555"/><text x="60" y="68" text-anchor="middle" font-family="${FONTE_SVG}" font-weight="900" font-size="20" fill="${txt}">2SDR</text></svg>`}
-function rendMerch(liste){
+function rendMerch(liste,boutique){
   const ordre=["XS","S","M","L","XL","XXL"];
   document.getElementById("produits").innerHTML=liste.map(m=>{const t=m.tailles.filter(x=>ordre.includes(x)).sort((a,b)=>ordre.indexOf(a)-ordre.indexOf(b));
     const tailles=t.length>1?`${t[0]} au ${t[t.length-1]}`:t.length?`Taille ${t[0]}`:"Taille unique";
     const nom=m.var&&!/noir/i.test(m.var)&&!new RegExp(m.var,"i").test(m.article)?`${m.article} ${m.var.toLowerCase()}`:m.article;
-    return `<article class="produit"><div class="visu">${visuMerch(m.article,m.var)}</div><h3>${escH(nom)}</h3><div class="p-bas"><span>${escH(tailles)}</span>${m.prix?`<b>${String(m.prix).replace(".",",")}\u00a0€</b>`:""}</div></article>`}).join("");
+    return `<${boutique?'a href="boutique.html"':"article"} class="produit"><div class="visu">${visuMerch(m.article,m.var)}</div><h3>${escH(nom)}</h3><div class="p-bas"><span>${escH(tailles)}</span>${m.prix?`<b>${String(m.prix).replace(".",",")}\u00a0€</b>`:""}</div></${boutique?"a":"article"}>`}).join("");
 }
 
 /* ===== Données du festival (modifiables dans l'admin) ===== */
-api("/api/public").then(({params,groupes,mecenes,merch})=>{
+api("/api/public").then(({params,groupes,mecenes,merch,boutique})=>{
   bandeauMecenes(document.getElementById("mecenes-bande"),mecenes);
   bandeauMecenes(document.getElementById("mecenes-haut"),mecenes,{mini:true});
   if(params.billetterie){BILLETTERIE=params.billetterie;document.querySelectorAll("[data-billet]").forEach(a=>{a.href=BILLETTERIE;a.target="_blank";a.rel="noopener"})}
@@ -1001,7 +996,9 @@ api("/api/public").then(({params,groupes,mecenes,merch})=>{
   if(params.parking)document.getElementById("info-parking").textContent=params.parking;
   if(params.accessibilite)document.getElementById("info-access").textContent=params.accessibilite;
   {const k=groupes.find(g=>g.type==="Kids du rock");if(k&&k.heure)document.getElementById("info-horaires").textContent=`Kids du rock à partir de ${heureFr(k.heure)}. Ouverture des portes pour la soirée à ${heureFr(params.ouverture||"19:00")}.`}
-  if(merch&&merch.length)rendMerch(merch);
+  if(merch&&merch.length)rendMerch(merch,boutique);
+  if(boutique){const c=document.getElementById("merch-cta");c.href="boutique.html";c.textContent="Commander en ligne";
+    document.getElementById("merch-note").textContent="Commande en ligne avec paiement sécurisé HelloAsso. Tout est aussi en vente au stand merch le soir du festival."}
   if(groupes.length){
     const kids=groupes.filter(g=>g.type==="Kids du rock"),soir=groupes.filter(g=>g.type!=="Kids du rock");
     const nat=soir.filter(g=>g.type==="National"),tete=nat[nat.length-1];

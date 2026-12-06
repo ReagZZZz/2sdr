@@ -52,3 +52,17 @@ Le jour où 2sdr.fr est branché, mets à jour `SITE_URL` et les balises de part
 ## Vidéos Rewind
 
 Déposer les vidéos (MP4 vertical 9:16, 10 à 30 s) dans `public/videos/` avec les noms attendus dans `public/index.html` (`2sdr-2025.mp4`, etc.), puis passer `dispo:false` à `dispo:true` pour chacune.
+
+## Boutique en ligne (HelloAsso)
+
+La page `/boutique` vend les articles de « Merch & stock » qui ont un prix, hors t-shirts staff. Le paiement passe par HelloAsso Checkout, gratuit pour les associations. Les ventes payées sont déduites du stock du stand, et une commande non payée réserve le stock pendant 30 minutes. L'admin a un écran « Boutique en ligne » pour ouvrir ou fermer la boutique, régler les modes de retrait et les frais d'envoi, et suivre les commandes (préparée, remise, expédiée avec n° de suivi).
+
+Mise en route :
+1. Sur helloasso.com, depuis le compte de l'association : *Mon compte > Intégrations et API*. Il faut un compte vérifié pour recevoir des paiements. Récupère le **Client ID**, le **Client Secret** et le **slug** de l'association (la partie de l'adresse après `/associations/`).
+2. Dans Cloudflare, Workers > 2sdr > Settings > Variables and Secrets, ajoute :
+   - `HELLOASSO_CLIENT_ID` (secret)
+   - `HELLOASSO_CLIENT_SECRET` (secret)
+   - `HELLOASSO_SLUG` (texte)
+   - pour un essai sans vrai paiement, `HELLOASSO_SANDBOX` = `1`, avec des accès créés sur helloasso-sandbox.com.
+3. Dans HelloAsso, renseigne l'adresse de notification : `https://<site>/api/helloasso/notification`. Elle est facultative mais conseillée : le site revérifie de toute façon chaque paiement auprès de l'API HelloAsso.
+4. Dans l'admin, écran « Boutique en ligne », règle les modes de retrait, puis active « Boutique ouverte ».

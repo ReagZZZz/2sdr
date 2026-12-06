@@ -649,10 +649,10 @@ function rendStocks(){
   $("#stk-ajout").hidden=STK.merch;
   if(STK.merch){
     $("#stk-intro").textContent="Le stock du stand merch, partagé avec l'admin. Note les arrivages dans « Stock » et les ventes dans « Vendus ».";
-    $("#stk-liste").innerHTML=STK.articles.length?STK.articles.map(a=>{const reste=a.stock-a.vendu-(a.staff?0:0),bas=a.stock>0&&reste<=a.seuil;
+    $("#stk-liste").innerHTML=STK.articles.length?STK.articles.map(a=>{const reste=a.stock-a.vendu-(a.en_ligne||0),bas=a.stock>0&&reste<=a.seuil;
       return `<div class="stk merch ${bas?"bas":""}" data-id="${a.id}"><div><b>${esc(a.article)} · ${esc(a.taille)}</b><span class="sous">${esc(a.var||"")}${bas?` · <span class="alerte">Stock bas</span>`:""}</span></div>
         <div class="compteur" data-k="stock"><button data-d="-1" aria-label="Stock moins un">−</button><output>${a.stock}<small>stock</small></output><button data-d="1" aria-label="Stock plus un">+</button></div>
-        <div class="compteur" data-k="vendu"><button data-d="-1" aria-label="Vendus moins un">−</button><output>${a.vendu}<small>vendus</small></output><button data-d="1" aria-label="Vendus plus un">+</button></div>
+        <div class="compteur" data-k="vendu"><button data-d="-1" aria-label="Vendus moins un">−</button><output>${a.vendu}<small>vendus${a.en_ligne?` (+${a.en_ligne} en ligne)`:""}</small></output><button data-d="1" aria-label="Vendus plus un">+</button></div>
         <div class="reste">${reste}<small>restants</small></div></div>`}).join(""):`<p class="vide">Aucun article merch. L'admin les ajoute dans Merch &amp; stock.</p>`;
     return;
   }

@@ -334,7 +334,8 @@ const valides=()=>D.benevoles.filter(b=>b.statut==="Validé");
 function presents(iso,pole){return valides().filter(b=>b.dispo[iso]&&(!pole||b.pole===pole))}
 function couverture(iso,pole){const j=JOURS.find(x=>x.iso===iso),bes=D.besoins[pole][j.ph];return{n:presents(iso,pole).length,bes}}
 const etat=(n,b)=>!b?"c-na":n>=b?"c-ok":n>=b*.6?"c-mid":"c-ko";
-const restant=m=>m.stock-m.vendu-(m.staff?staffBesoin(m):0);
+const enLigne=m=>(D.enLigne&&D.enLigne[m.id])||0;
+const restant=m=>m.stock-m.vendu-enLigne(m)-(m.staff?staffBesoin(m):0);
 function staffBesoin(){return 0} // les t-shirts staff sont suivis à part (commande par taille)
 
 /* ===== Export CSV (copie, les téléchargements peuvent être bloqués) ===== */
@@ -375,6 +376,7 @@ const VUES={
   newsletter:{t:"Newsletter",ico:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',cpt:()=>D.newsletter.campagnes.filter(c=>c.statut==="Brouillon").length},
   inventaire:{t:"Inventaire",ico:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>'},
   stocks:{t:"Stocks",ico:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',cpt:()=>stocksBas().length},
+  boutique:{t:"Boutique en ligne",ico:'<path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',cpt:()=>BQ?BQ.commandes.filter(c=>c.statut==="payee").length:0},
   mecenes:{t:"Mécènes",ico:'<path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.5 12 21 12 21z"/>',cpt:()=>D.demandes.filter(d=>d.statut==="Nouvelle").length},
   params:{t:"Paramètres",ico:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'}
 };
@@ -388,6 +390,102 @@ function aller(v){vue=v;try{history.replaceState(null,"","#"+v)}catch(e){}rendre
 function rendre(){menu();const m=$("#main");m.innerHTML=`<div class="vue">${R[vue]()}</div>`;(A[vue]||(()=>{}))()}
 
 const R={},A={};
+
+/* ----- Boutique en ligne ----- */
+let BQ=null,fBQ={statut:"",livraison:""};
+const eurC=c=>(c/100).toFixed(2).replace(".",",").replace(",00","")+" €";
+const CL_ST={attente:"b-gris",payee:"b-wait",prete:"b-ok",remise:"b-ok",expediee:"b-ok",annulee:"b-ko",remboursee:"b-ko"};
+async function chargerBQ(){BQ=await api("/api/admin/boutique");return BQ}
+const dateC=t=>new Date(t).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+const ligneTxt=l=>`${l.qte} × ${l.article}${l.var&&!/noir/i.test(l.var)?" "+l.var:""}${l.taille!=="Unique"?" "+l.taille:""}`;
+R.boutique=()=>{
+  if(!BQ)return `<div class="tete"><div><h1>Boutique en ligne</h1><p>Chargement des commandes…</p></div></div>`;
+  const g=BQ.reglages,pay=BQ.paiement,C=BQ.commandes;
+  const vendues=C.filter(c=>["payee","prete","remise","expediee"].includes(c.statut));
+  const aTraiter=C.filter(c=>c.statut==="payee"),liste=C.filter(c=>(!fBQ.statut||c.statut===fBQ.statut)&&(!fBQ.livraison||c.livraison===fBQ.livraison));
+  const sw=(id,v,l)=>`<button class="switch" role="switch" aria-checked="${!!v}" id="${id}" aria-label="${l}"></button>`;
+  return `<div class="tete"><div><h1>Boutique en ligne</h1><p>Les articles en vente sont ceux de « Merch & stock » qui ont un prix (hors t-shirts staff). Une vente payée en ligne est déduite du stock du stand.</p></div>
+    <div class="actions"><a class="btn btn-gris" href="boutique.html" target="_blank" rel="noopener">Voir la boutique</a><button class="btn btn-gris" id="exp-bq">Exporter</button></div></div>
+  ${pay.actif?(pay.test?'<div class="carte" style="border-left:4px solid var(--or);margin-bottom:18px"><b>Paiement en mode test (HelloAsso sandbox)</b><p style="color:var(--gris)">Aucun vrai paiement n\'est encaissé. Retire la variable HELLOASSO_SANDBOX dans Cloudflare pour passer en réel.</p></div>':"")
+    :'<div class="carte" style="border-left:4px solid var(--rouge);margin-bottom:18px"><b>Paiement HelloAsso pas encore branché</b><p style="color:var(--gris)">La boutique affiche les articles mais n\'accepte pas de commande tant que les accès HelloAsso ne sont pas enregistrés dans Cloudflare (voir le README).</p></div>'}
+  <div class="kpis">
+    <div class="kpi rouge"><b>${aTraiter.length}</b><span>commande(s) à préparer</span></div>
+    <div class="kpi"><b>${vendues.length}</b><span>commandes payées</span></div>
+    <div class="kpi"><b>${eurC(vendues.reduce((s,c)=>s+c.sous_total,0))}</b><span>ventes merch en ligne</span><small>hors frais d'envoi</small></div>
+    <div class="kpi"><b>${vendues.reduce((s,c)=>s+c.lignes.reduce((t,l)=>t+l.qte,0),0)}</b><span>articles vendus en ligne</span></div>
+  </div>
+  <div class="carte" style="margin-bottom:22px"><h2>Commandes</h2>
+    <div class="filtres">
+      <select class="champ" id="bq-s" aria-label="Statut"><option value="">Tous les statuts</option>${Object.entries(BQ.statuts).map(([k,v])=>`<option value="${k}" ${k===fBQ.statut?"selected":""}>${v}</option>`).join("")}</select>
+      <select class="champ" id="bq-l" aria-label="Retrait"><option value="">Tous les retraits</option>${Object.entries(BQ.livraisons).map(([k,v])=>`<option value="${k}" ${k===fBQ.livraison?"selected":""}>${v}</option>`).join("")}</select>
+    </div>
+    ${liste.length?`<div class="table-wrap" style="background:var(--acier)"><table><thead><tr><th>N°</th><th>Client</th><th>Articles</th><th>Retrait</th><th class="num">Total</th><th>Statut</th><th></th></tr></thead><tbody>
+    ${liste.map(c=>`<tr data-id="${c.id}"><td><span class="nom">${esc(c.numero)}</span><span class="sous">${dateC(c.cree_le)}</span></td>
+      <td><span class="nom">${esc(c.prenom+" "+c.nom)}</span><span class="sous">${esc(c.email)}</span></td>
+      <td>${c.lignes.map(l=>esc(ligneTxt(l))).join("<br>")}</td><td>${esc(BQ.livraisons[c.livraison]||c.livraison)}</td>
+      <td class="num"><b>${eurC(c.total)}</b></td><td><span class="badge ${CL_ST[c.statut]||"b-gris"}">${esc(BQ.statuts[c.statut]||c.statut)}</span>${c.note?`<span class="sous" style="color:var(--or)">Note</span>`:""}</td>
+      <td><button class="ico" data-act="voir" aria-label="Ouvrir la commande">${IC.edit}</button></td></tr>`).join("")}</tbody></table></div>`
+    :`<p style="color:var(--gris)">${C.length?"Aucune commande avec ces filtres.":"Aucune commande pour le moment. Elles apparaîtront ici dès le premier paiement."}</p>`}
+    <p class="sous" style="margin-top:10px">Une commande « En attente de paiement » réserve le stock ${BQ.reserve_min} minutes, puis le libère si le paiement n'est pas confirmé.</p>
+  </div>
+  <div class="param">
+    <div class="ligne"><div><b>Boutique ouverte</b><span>Les visiteurs peuvent commander et payer en ligne.</span></div>${sw("bq-ouv",g.ouverte,"Boutique ouverte")}</div>
+    <div class="ligne"><div><b>Retrait au festival</b><span>Au stand merch, gratuit.</span></div>${sw("bq-fes",g.festival,"Retrait au festival")}</div>
+    <div class="ligne" style="display:block"><div><b>Consigne du retrait au festival</b><span>Affichée à la commande et dans l'e-mail de confirmation.</span></div>
+      <textarea class="champ" id="bq-ifes" rows="2" style="width:100%;margin-top:10px;min-height:0;font:500 .95rem/1.5 var(--f-texte)">${esc(g.info_festival)}</textarea></div>
+    <div class="ligne"><div><b>Retrait avant le festival</b><span>Chez un membre de l'asso ou un commerce partenaire, gratuit.</span></div>${sw("bq-av",g.avant,"Retrait avant le festival")}</div>
+    <div class="ligne" style="display:block"><div><b>Où et quand retirer avant le festival</b><span>Ex. : « Chez Boulangerie Martin, place de l'église, du mardi au samedi. »</span></div>
+      <textarea class="champ" id="bq-iav" rows="2" style="width:100%;margin-top:10px;min-height:0;font:500 .95rem/1.5 var(--f-texte)">${esc(g.info_avant)}</textarea></div>
+    <div class="ligne"><div><b>Envoi par La Poste</b><span>Frais : un montant pour le premier article, puis un supplément par article.</span></div>${sw("bq-po",g.poste,"Envoi par La Poste")}</div>
+    <div class="ligne"><div><b>Frais d'envoi</b><span>En euros.</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="sous">1er article<input class="champ" id="bq-pb" inputmode="decimal" value="${g.port_base}" style="width:90px;display:block"></label>
+      <label class="sous">Par article en plus<input class="champ" id="bq-ps" inputmode="decimal" value="${g.port_sup}" style="width:90px;display:block"></label></div></div>
+    <div class="ligne"><div><b>Enregistrer</b><span>Les réglages s'appliquent tout de suite sur la boutique.</span></div><button type="button" class="btn btn-rouge btn-s" id="bq-ok">Enregistrer les réglages</button></div>
+  </div>`;
+};
+A.boutique=()=>{
+  if(!BQ){chargerBQ().then(()=>{if(vue==="boutique")rendre()}).catch(e=>toast(e.message));return}
+  ["ouv","fes","av","po"].forEach(k=>$("#bq-"+k).onclick=e=>{const b=e.currentTarget;b.setAttribute("aria-checked",b.getAttribute("aria-checked")!=="true")});
+  $("#bq-ok").onclick=async e=>{const b=e.currentTarget;b.disabled=true;const on=k=>$("#bq-"+k).getAttribute("aria-checked")==="true";
+    try{const r=await api("/api/admin/boutique/reglages",{method:"PUT",body:{ouverte:on("ouv"),festival:on("fes"),avant:on("av"),poste:on("po"),
+      info_festival:$("#bq-ifes").value,info_avant:$("#bq-iav").value,port_base:$("#bq-pb").value.replace(",","."),port_sup:$("#bq-ps").value.replace(",",".")}});
+      BQ.reglages=r.reglages;D.params.boutique=r.reglages;rendre();toast(r.reglages.ouverte?"Réglages enregistrés, boutique ouverte":"Réglages enregistrés")}
+    catch(x){toast(x.message);b.disabled=false}};
+  $("#bq-s").onchange=e=>{fBQ.statut=e.target.value;rendre()};
+  $("#bq-l").onchange=e=>{fBQ.livraison=e.target.value;rendre()};
+  $("#exp-bq").onclick=()=>exporter("Commandes boutique 2SDR",[["N°",c=>c.numero],["Date",c=>dateC(c.cree_le)],["Prénom",c=>c.prenom],["Nom",c=>c.nom],["E-mail",c=>c.email],["Téléphone",c=>c.tel],
+    ["Articles",c=>c.lignes.map(ligneTxt).join(" / ")],["Retrait",c=>BQ.livraisons[c.livraison]],["Adresse",c=>[c.adresse.ligne1,c.adresse.ligne2,c.adresse.cp,c.adresse.ville].filter(Boolean).join(", ")],
+    ["Total (€)",c=>(c.total/100).toFixed(2).replace(".",",")],["Statut",c=>BQ.statuts[c.statut]],["Suivi",c=>c.suivi]],BQ.commandes);
+  document.querySelectorAll('#main [data-act="voir"]').forEach(b=>b.onclick=()=>ficheCommande(+b.closest("tr").dataset.id));
+};
+function ficheCommande(id){
+  const c=BQ.commandes.find(x=>x.id===id);if(!c)return;
+  const adr=[c.adresse.ligne1,c.adresse.ligne2,`${c.adresse.cp||""} ${c.adresse.ville||""}`].filter(x=>x&&x.trim());
+  const choix=c.statut==="attente"?["attente","annulee"]:Object.keys(BQ.statuts).filter(k=>k!=="attente");
+  ouvrirDlg(`<h2>Commande ${esc(c.numero)}</h2>
+    <p><b>${esc(c.prenom+" "+c.nom)}</b><br><a href="mailto:${esc(c.email)}">${esc(c.email)}</a>${c.tel?` · ${esc(c.tel)}`:""}</p>
+    <p class="sous" style="margin-top:6px">Créée le ${dateC(c.cree_le)}${c.paye_le?` · payée le ${dateC(c.paye_le)}`:""}${c.ha_order?` · commande HelloAsso ${esc(c.ha_order)}`:""}</p>
+    <div class="table-wrap" style="background:var(--acier);margin:14px 0"><table><tbody>${c.lignes.map(l=>`<tr><td>${esc(ligneTxt(l))}</td><td class="num">${eurC(l.pu*l.qte)}</td></tr>`).join("")}
+      ${c.port?`<tr><td>Envoi</td><td class="num">${eurC(c.port)}</td></tr>`:""}<tr><td class="nom">Total</td><td class="num"><b>${eurC(c.total)}</b></td></tr></tbody></table></div>
+    <p><b>${esc(BQ.livraisons[c.livraison])}</b>${adr.length?`<br>${adr.map(esc).join("<br>")}`:""}</p>
+    ${c.note?`<p style="color:var(--or);margin-top:10px">${esc(c.note)}</p>`:""}
+    <div class="form" style="margin-top:16px">
+      <label>Statut<select class="champ" id="c-st">${choix.map(k=>`<option value="${k}" ${k===c.statut?"selected":""}>${esc(BQ.statuts[k])}</option>`).join("")}</select></label>
+      ${c.livraison==="poste"?`<label>N° de suivi La Poste<input class="champ" id="c-suivi" value="${esc(c.suivi)}"></label>`:""}
+      <label class="plein">Note interne<input class="champ" id="c-note" value="${esc(c.note)}"></label>
+    </div>
+    <div class="form-bas">${c.statut==="attente"?`<button type="button" class="btn btn-gris" id="c-verif" style="margin-right:auto">Vérifier le paiement</button>`:""}
+      <button class="btn btn-gris" value="x" formnovalidate>Fermer</button><button type="button" class="btn btn-rouge" id="c-ok">Enregistrer</button></div>`);
+  const maj=n=>{const i=BQ.commandes.findIndex(x=>x.id===n.id);if(i>=0)BQ.commandes[i]=n};
+  $("#c-ok").onclick=async e=>{e.currentTarget.disabled=true;
+    try{const r=await api(`/api/admin/boutique/commandes/${c.id}`,{method:"PUT",body:{statut:$("#c-st").value,suivi:$("#c-suivi")?$("#c-suivi").value:undefined,note:$("#c-note").value}});
+      maj(r.commande);$("#dlg").close();rendre();toast(r.commande.statut==="expediee"&&c.statut!=="expediee"?"Enregistré. Le client est prévenu par e-mail.":"Commande enregistrée")}
+    catch(x){toast(x.message);e.currentTarget.disabled=false}};
+  if($("#c-verif"))$("#c-verif").onclick=async e=>{e.currentTarget.disabled=true;
+    try{const r=await api(`/api/admin/boutique/commandes/${c.id}/verifier`,{body:{}});maj(r.commande);$("#dlg").close();rendre();
+      toast(r.commande.statut==="payee"?"Paiement confirmé par HelloAsso":"HelloAsso n'a pas de paiement pour cette commande")}
+    catch(x){toast(x.message);e.currentTarget.disabled=false}};
+}
 
 /* ----- Tableau de bord ----- */
 R.accueil=()=>{
@@ -512,7 +610,7 @@ R.merch=()=>{
   return `<div class="tete"><div><h1>Merch & stock</h1><p>Utilise + et − pendant la soirée pour enregistrer les ventes au stand. Le stock restant se met à jour tout seul.</p></div>
     <div class="actions"><button class="btn btn-gris" id="exp-m">Exporter</button><button class="btn btn-rouge" id="add-m">${IC.plus.replace("<svg",'<svg width="16" height="16"')} Ajouter un article</button></div></div>
   <div class="kpis">
-    <div class="kpi rouge"><b>${pub.reduce((s,m)=>s+m.vendu,0)}</b><span>articles vendus</span></div>
+    <div class="kpi rouge"><b>${pub.reduce((s,m)=>s+m.vendu+enLigne(m),0)}</b><span>articles vendus</span><small>stand + boutique en ligne</small></div>
     <div class="kpi"><b>${ca} €</b><span>chiffre d'affaires estimé</span><small>prix d'exemple</small></div>
     <div class="kpi"><b>${pub.reduce((s,m)=>s+Math.max(0,restant(m)),0)}</b><span>articles en stock</span></div>
     <div class="kpi"><b>${valides().length}</b><span>t-shirts staff à distribuer</span></div>
@@ -520,7 +618,7 @@ R.merch=()=>{
   <div class="table-wrap" style="margin-bottom:22px"><table><thead><tr><th>Article</th><th>Taille</th><th class="num">Stock initial</th><th class="num">Vendus</th><th class="num">Restant</th><th>État</th><th></th></tr></thead><tbody>
   ${pub.map(m=>{const r=restant(m),pc=Math.max(0,r)/m.stock*100,c=r<=0?"var(--rouge)":r<=m.seuil?"var(--or)":"var(--vert)";
     return `<tr data-id="${m.id}"><td><span class="nom">${esc(m.article)}</span><span class="sous">${esc(m.var)}</span></td><td>${esc(m.taille)}</td><td class="num">${m.stock}</td>
-    <td class="num"><div class="stock-l"><button class="ico" data-act="moins" aria-label="Annuler une vente">${IC.moins}</button><b style="min-width:26px;text-align:center">${m.vendu}</b><button class="ico" data-act="plus" aria-label="Enregistrer une vente">${IC.plus}</button></div></td>
+    <td class="num"><div class="stock-l"><button class="ico" data-act="moins" aria-label="Annuler une vente">${IC.moins}</button><b style="min-width:26px;text-align:center">${m.vendu}</b><button class="ico" data-act="plus" aria-label="Enregistrer une vente">${IC.plus}</button></div>${enLigne(m)?`<span class="sous">+ ${enLigne(m)} en ligne</span>`:""}</td>
     <td class="num"><b>${r}</b><span class="jauge"><i style="width:${pc}%;--c:${c}"></i></span></td>
     <td>${r<=0?'<span class="badge b-ko">Épuisé</span>':r<=m.seuil?'<span class="badge b-wait">Stock faible</span>':'<span class="badge b-ok">OK</span>'}</td>
     <td><button class="ico" data-act="edit" aria-label="Modifier">${IC.edit}</button></td></tr>`}).join("")}</tbody></table></div>
@@ -912,7 +1010,7 @@ function installation(){
     catch(x){$("#i-err").textContent=x.message}};
 }
 async function demarrer(){
-  try{await charger();rendre()}
+  try{await charger();rendre();chargerBQ().then(()=>{vue==="boutique"?rendre():menu()}).catch(()=>{})}
   catch(x){
     if(x.status===401){const s=await api("/api/session").catch(()=>({}));if(s.installation)return installation();return location.replace("connexion.html?suite=admin")}
     $("#main").innerHTML=`<p class="vide">${esc(x.message)}</p>`;

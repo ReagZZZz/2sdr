@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boutique merch — 2SDR, Les Saints Sauveurs du Rock</title>
+<meta name="description" content="Le merch officiel des Saints Sauveurs du Rock en ligne : t-shirts, sweats et accessoires. Paiement sécurisé avec HelloAsso, retrait au festival ou envoi.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="2SDR, Les Saints Sauveurs du Rock">
+<meta property="og:title" content="La boutique merch du festival 2SDR">
+<meta property="og:description" content="Le merch officiel des Saints Sauveurs du Rock en ligne : t-shirts, sweats et accessoires.">
+<meta property="og:image" content="/partage-2sdr.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--noir:#000;--graphite:#1A1A1A;--acier:#262626;--rouge:#E30613;--rouge-fonce:#B0040F;--blanc:#fff;--os:#D9D4CC;--gris:#9A958E;--or:#F5B700;--vert:#3DDC84;
+  --f-display:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif;--f-texte:"Archivo",system-ui,sans-serif;--pad:clamp(20px,5vw,64px);
+  --ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);--ease-drawer:cubic-bezier(.32,.72,0,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--noir);color:var(--blanc);font:400 17px/1.55 var(--f-texte);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--or);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 var(--pad)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6em;font:700 1rem/1 var(--f-texte);text-decoration:none;border:0;cursor:pointer;padding:16px 26px;border-radius:999px;
+  transition:transform .16s var(--ease-out),background-color .15s ease,opacity .15s ease}
+.btn:active{transform:scale(.97)}
+.btn-rouge{background:var(--rouge);color:var(--blanc)}
+.btn-ligne{background:transparent;color:var(--blanc);box-shadow:inset 0 0 0 2px var(--blanc)}
+@media (hover:hover) and (pointer:fine){.btn-rouge:hover{background:var(--rouge-fonce)}.btn-ligne:hover{background:rgba(255,255,255,.1)}}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:disabled:active{transform:none}
+
+/* En-tête */
+.nav{border-bottom:1px solid #222;background:rgba(0,0,0,.94);position:sticky;top:0;z-index:20}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.nav img{height:46px;width:auto;display:block}
+.btn-panier{padding:11px 18px;font-size:.92rem}
+.compte-panier{min-width:1.6em;height:1.6em;border-radius:999px;background:var(--blanc);color:var(--noir);display:inline-grid;place-items:center;font-size:.8rem;padding:0 .35em}
+.compte-panier.tic{animation:tic .3s var(--ease-out)}
+@keyframes tic{40%{transform:scale(1.35)}}
+
+/* Haut de page */
+.hero{padding:clamp(48px,8vw,96px) 0 clamp(28px,4vw,44px);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-8%;top:-30%;width:44vw;height:150%;background:linear-gradient(180deg,rgba(227,6,19,.38),transparent 70%);
+  clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);transform:rotate(18deg);pointer-events:none}
+h1{font:900 clamp(3.6rem,11vw,8.5rem)/.82 var(--f-display);text-transform:uppercase;letter-spacing:-.01em;position:relative;z-index:1}
+h1 span{color:var(--rouge)}
+.chapo{font-size:clamp(1.05rem,1.6vw,1.2rem);color:var(--os);max-width:58ch;margin-top:20px;position:relative;z-index:1}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;position:relative;z-index:1}
+.modes span{border:1px solid #444;border-radius:999px;padding:7px 14px;font-size:.88rem;color:var(--os)}
+
+.bandeau{margin-top:26px;border-left:4px solid var(--or);background:var(--graphite);padding:16px 18px;border-radius:0 10px 10px 0;max-width:70ch;position:relative;z-index:1}
+.bandeau b{display:block;margin-bottom:2px}
+.bandeau p{color:var(--os);font-size:.95rem}
+.bandeau[hidden]{display:none}
+
+/* Suivi de commande (retour de paiement) */
+.suivi{margin-top:30px;background:var(--blanc);color:var(--noir);border-radius:20px;padding:clamp(22px,4vw,34px);max-width:720px;position:relative;z-index:1;
+  animation:monte .45s var(--ease-out)}
+.suivi[hidden]{display:none}
+.suivi h2{font:900 clamp(2.2rem,5vw,3.4rem)/.9 var(--f-display);text-transform:uppercase}
+.suivi h2.ok{color:var(--noir)}
+.suivi .num{font:800 1.1rem var(--f-texte);color:var(--rouge-fonce);margin-top:6px}
+.suivi p{margin-top:12px;color:#333}
+.suivi ul{list-style:none;margin-top:14px;border-top:2px dashed #bbb;padding-top:12px;display:grid;gap:6px}
+.suivi li{display:flex;justify-content:space-between;gap:12px}
+.suivi .tot{font-weight:700;border-top:2px dashed #bbb;padding-top:10px;margin-top:4px}
+.suivi .actions{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+.suivi .btn-ligne{color:var(--noir);box-shadow:inset 0 0 0 2px var(--noir)}
+@keyframes monte{from{opacity:0;transform:translateY(12px)}}
+
+/* Catalogue */
+.cat{padding:clamp(28px,5vw,56px) 0 clamp(64px,8vw,96px)}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.carte{background:var(--graphite);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.carte .visu{background:var(--acier);border-radius:12px;aspect-ratio:1;display:grid;place-items:center;position:relative}
+.carte .visu svg{width:66%}
+.carte .epuise{position:absolute;top:12px;left:12px;background:var(--noir);color:var(--blanc);font:800 .8rem var(--f-texte);padding:6px 10px;border-radius:999px}
+.carte h3{font:900 1.7rem/1 var(--f-display);text-transform:uppercase}
+.carte .var{color:var(--gris);font-size:.9rem;margin-top:2px}
+.carte .prix{font:900 1.9rem/1 var(--f-display)}
+.tailles{border:0;display:flex;flex-wrap:wrap;gap:6px}
+.tailles legend{font-size:.82rem;color:var(--gris);margin-bottom:6px;width:100%}
+.tailles input{position:absolute;opacity:0;pointer-events:none}
+.tailles label{min-width:44px;height:40px;padding:0 10px;border-radius:8px;border:2px solid #3a3a3a;display:grid;place-items:center;font-weight:700;font-size:.92rem;cursor:pointer;
+  transition:border-color .15s ease,background-color .15s ease,color .15s ease,transform .16s var(--ease-out)}
+.tailles label:active{transform:scale(.95)}
+.tailles input:checked+label{background:var(--blanc);color:var(--noir);border-color:var(--blanc)}
+.tailles input:focus-visible+label{outline:3px solid var(--or);outline-offset:2px}
+.tailles input:disabled+label{color:#555;border-color:#2a2a2a;text-decoration:line-through;cursor:not-allowed}
+.tailles .reste{font-size:.8rem;color:var(--or);width:100%;min-height:1.2em}
+@media (hover:hover) and (pointer:fine){.tailles input:not(:disabled):not(:checked)+label:hover{border-color:var(--gris)}}
+.carte .ajout{margin-top:auto;width:100%}
+.vide-cat{color:var(--os);background:var(--graphite);border-radius:16px;padding:28px}
+
+/* Panier : tiroir latéral (en bas sur mobile) */
+dialog.tiroir{position:fixed;inset:0 0 0 auto;margin:0;height:100%;max-height:none;max-width:none;width:min(440px,100%);border:0;background:var(--os);color:var(--noir);padding:0;
+  display:flex;flex-direction:column}
+dialog.tiroir:not([open]){display:none}
+dialog.tiroir[open]{animation:tiroir-in .45s var(--ease-drawer)}
+dialog.tiroir.ferme{animation:tiroir-out .25s var(--ease-out) forwards}
+dialog.tiroir::backdrop{background:rgba(0,0,0,.6)}
+dialog.tiroir[open]::backdrop{animation:fondu .3s var(--ease-out)}
+dialog.tiroir.ferme::backdrop{animation:fondu-out .25s var(--ease-out) forwards}
+@keyframes tiroir-in{from{transform:translateX(100%)}}
+@keyframes tiroir-out{to{transform:translateX(100%)}}
+@keyframes fondu{from{opacity:0}}
+@keyframes fondu-out{to{opacity:0}}
+@media (max-width:640px){
+  dialog.tiroir{inset:auto 0 0 0;width:100%;height:auto;max-height:88dvh;border-radius:18px 18px 0 0}
+  @keyframes tiroir-in{from{transform:translateY(100%)}}
+  @keyframes tiroir-out{to{transform:translateY(100%)}}
+}
+.t-tete{display:flex;justify-content:space-between;align-items:center;padding:20px 22px 14px;border-bottom:2px dashed #a9a39a}
+.t-tete h2{font:900 2.2rem/1 var(--f-display);text-transform:uppercase}
+.fermer{background:none;border:0;cursor:pointer;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--noir);transition:transform .16s var(--ease-out)}
+.fermer:active{transform:scale(.9)}
+.fermer svg{width:22px;height:22px}
+.t-corps{overflow:auto;padding:8px 22px;flex:1}
+.ligne{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #c4beb4}
+.ligne .mini{background:var(--noir);border-radius:8px;aspect-ratio:1;display:grid;place-items:center}
+.ligne .mini svg{width:80%}
+.ligne b{display:block;font-size:.98rem;line-height:1.25}
+.ligne small{color:#555}
+.qte{display:flex;align-items:center;gap:2px;margin-top:6px}
+.qte button{width:32px;height:32px;border-radius:50%;border:2px solid var(--noir);background:none;cursor:pointer;font:700 1rem var(--f-texte);color:var(--noir);transition:transform .16s var(--ease-out)}
+.qte button:active{transform:scale(.9)}
+.qte button:disabled{opacity:.3;cursor:not-allowed}
+.qte span{min-width:28px;text-align:center;font-weight:700}
+.ligne .pl{font-weight:700;text-align:right}
+.retirer{display:block;margin-top:6px;background:none;border:0;color:#555;font:500 .82rem var(--f-texte);text-decoration:underline;cursor:pointer}
+.t-vide{padding:34px 0;color:#444}
+.t-pied{padding:16px 22px 22px;border-top:2px dashed #a9a39a}
+.t-pied .st{display:flex;justify-content:space-between;font-weight:700;font-size:1.1rem}
+.t-pied p{font-size:.85rem;color:#555;margin:6px 0 14px}
+.t-pied .btn{width:100%}
+
+/* Commande */
+.commande{background:var(--rouge);padding:clamp(56px,8vw,96px) 0}
+.commande[hidden]{display:none}
+.cmd-grille{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(24px,4vw,48px);align-items:start}
+@media (max-width:880px){.cmd-grille{grid-template-columns:1fr}}
+.commande .h2{font:900 clamp(2.6rem,6vw,4.4rem)/.88 var(--f-display);text-transform:uppercase;color:var(--noir)}
+form{background:var(--noir);border-radius:24px;padding:clamp(22px,4vw,34px);display:grid;gap:16px;margin-top:22px}
+.l2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.l2{grid-template-columns:1fr}}
+label.ch{display:grid;gap:6px;font-weight:600;font-size:.92rem}
+label.ch small{color:var(--gris);font-weight:500}
+input[type=text],input[type=email],input[type=tel]{font:500 1rem var(--f-texte);color:var(--blanc);background:var(--graphite);border:2px solid transparent;border-radius:8px;padding:13px 14px;width:100%}
+input:focus{outline:none;border-color:var(--rouge)}
+fieldset.retraits{border:0;display:grid;gap:8px}
+fieldset.retraits legend{font-weight:600;font-size:.92rem;margin-bottom:8px}
+.retrait{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;background:var(--graphite);border:2px solid transparent;border-radius:12px;padding:14px;cursor:pointer;
+  transition:border-color .15s ease}
+.retrait:has(input:checked){border-color:var(--blanc)}
+.retrait input{accent-color:var(--rouge);width:18px;height:18px;margin-top:3px}
+.retrait b{display:block}
+.retrait small{color:var(--gris);display:block;margin-top:2px}
+.retrait .cout{font-weight:700;white-space:nowrap}
+.adresse{display:grid;gap:14px}
+.adresse[hidden]{display:none}
+.cgv{display:flex;gap:10px;align-items:flex-start;font-size:.92rem;color:var(--os)}
+.cgv input{accent-color:var(--rouge);width:18px;height:18px;margin-top:3px;flex:none}
+.err{color:#ff8a91;font-weight:600;font-size:.9rem;min-height:1.2em}
+.helloasso{font-size:.84rem;color:var(--gris)}
+
+/* Récapitulatif façon ticket de caisse du stand merch */
+.ticket{background:var(--os);color:var(--noir);border-radius:6px;padding:24px 22px 28px;position:sticky;top:90px;
+  -webkit-mask:radial-gradient(circle 7px at 50% 0,#0000 98%,#000) 50% 0/18px 100% repeat-x;mask:radial-gradient(circle 7px at 50% 0,#0000 98%,#000) 50% 0/18px 100% repeat-x}
+.ticket h3{font:900 1.9rem/1 var(--f-display);text-transform:uppercase;text-align:center}
+.ticket .sous{text-align:center;font-size:.8rem;color:#555;margin-top:4px;letter-spacing:.04em}
+.ticket ul{list-style:none;margin:16px 0;border-top:2px dashed #8f897f;border-bottom:2px dashed #8f897f;padding:12px 0;display:grid;gap:8px;font-size:.95rem}
+.ticket li{display:flex;justify-content:space-between;gap:10px}
+.ticket .tl{display:flex;justify-content:space-between;font-size:.95rem;margin-top:4px}
+.ticket .total{display:flex;justify-content:space-between;font:900 2rem/1 var(--f-display);text-transform:uppercase;margin-top:12px}
+.ticket .modif{display:block;margin:16px auto 0;background:none;border:0;font:600 .9rem var(--f-texte);text-decoration:underline;cursor:pointer;color:var(--noir)}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);background:var(--blanc);color:var(--noir);font-weight:700;padding:13px 20px;border-radius:999px;z-index:60;
+  visibility:hidden;transition:transform .4s ease,visibility 0s .4s;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast.on{visibility:visible;transform:translate(-50%,0);transition:transform .4s ease,visibility 0s}
+
+footer{border-top:1px solid #222;padding:36px 0;color:var(--gris);font-size:.9rem}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{text-decoration:none}
+@media (hover:hover) and (pointer:fine){footer a:hover{color:var(--blanc)}}
+
+@media (prefers-reduced-motion:reduce){
+  dialog.tiroir[open],dialog.tiroir.ferme{animation-name:fondu}
+  dialog.tiroir.ferme{animation-name:fondu-out}
+  .suivi{animation-name:fondu}
+}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a href="index.html" aria-label="2SDR, retour à l'accueil"><img src="logo-2sdr.png" alt=""></a>
+    <button class="btn btn-rouge btn-panier" id="ouvrir-panier" type="button" aria-haspopup="dialog">Panier <span class="compte-panier" id="compte" aria-label="0 article">0</span></button>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <h1>Le merch <span>des Saints</span></h1>
+    <p class="chapo">T-shirts, sweats et accessoires aux couleurs du festival. Chaque achat aide l'association à faire vivre le 2SDR.</p>
+    <div class="modes" id="modes"></div>
+    <div class="bandeau" id="bandeau" hidden><b id="bandeau-t"></b><p id="bandeau-p"></p></div>
+    <div class="suivi" id="suivi" hidden aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="cat" aria-label="Articles">
+  <div class="wrap"><div class="grille" id="grille"><p class="vide-cat">Chargement des articles…</p></div></div>
+</section>
+
+<section class="commande" id="commande" hidden aria-labelledby="t-cmd">
+  <div class="wrap cmd-grille">
+    <div>
+      <h2 class="h2" id="t-cmd">Ta commande</h2>
+      <form id="f" novalidate>
+        <div class="l2">
+          <label class="ch">Prénom<input type="text" name="prenom" autocomplete="given-name" required></label>
+          <label class="ch">Nom<input type="text" name="nom" autocomplete="family-name" required></label>
+        </div>
+        <div class="l2">
+          <label class="ch">E-mail<input type="email" name="email" autocomplete="email" required></label>
+          <label class="ch">Téléphone <small>facultatif</small><input type="tel" name="tel" autocomplete="tel"></label>
+        </div>
+        <fieldset class="retraits" id="retraits"><legend>Comment récupères-tu ta commande ?</legend></fieldset>
+        <div class="adresse" id="adresse" hidden>
+          <label class="ch">Adresse<input type="text" name="ligne1" autocomplete="address-line1"></label>
+          <label class="ch">Complément <small>facultatif</small><input type="text" name="ligne2" autocomplete="address-line2"></label>
+          <div class="l2">
+            <label class="ch">Code postal<input type="text" name="cp" inputmode="numeric" autocomplete="postal-code" maxlength="5"></label>
+            <label class="ch">Ville<input type="text" name="ville" autocomplete="address-level2"></label>
+          </div>
+        </div>
+        <label class="cgv"><input type="checkbox" name="cgv"> <span>J'ai lu et j'accepte les <a href="conditions-de-vente.html" target="_blank" rel="noopener">conditions de vente</a>.</span></label>
+        <p class="err" id="err" role="alert"></p>
+        <button class="btn btn-rouge" type="submit" id="payer">Payer avec HelloAsso</button>
+        <p class="helloasso">Le paiement se fait sur HelloAsso, la plateforme de paiement des associations. HelloAsso te proposera de laisser une contribution à son fonctionnement : elle est facultative et tu peux la mettre à 0.</p>
+      </form>
+    </div>
+    <aside class="ticket" aria-label="Récapitulatif">
+      <h3>Stand merch 2SDR</h3>
+      <p class="sous">Les Saints Sauveurs du Rock</p>
+      <ul id="recap"></ul>
+      <div class="tl"><span>Sous-total</span><span id="r-st"></span></div>
+      <div class="tl"><span>Envoi</span><span id="r-port"></span></div>
+      <div class="total"><span>Total</span><span id="r-total"></span></div>
+      <button class="modif" type="button" id="modifier">Modifier le panier</button>
+    </aside>
+  </div>
+</section>
+</main>
+
+<dialog class="tiroir" id="panier" aria-labelledby="t-panier">
+  <div class="t-tete"><h2 id="t-panier">Ton panier</h2>
+    <button class="fermer" type="button" id="fermer-panier" aria-label="Fermer le panier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="t-corps" id="lignes"></div>
+  <div class="t-pied">
+    <div class="st"><span>Sous-total</span><span id="p-st">0 €</span></div>
+    <p>Frais d'envoi calculés à l'étape suivante. Le retrait au festival est gratuit.</p>
+    <button class="btn btn-rouge" type="button" id="vers-commande">Passer commande</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<footer><div class="wrap"><span>2SDR, Les Saints Sauveurs du Rock · Espace Culturel, Rue Chesnée, 50490 Saint-Sauveur-Lendelin</span>
+  <span><a href="conditions-de-vente.html">Conditions de vente</a>&emsp;<a href="mentions-legales.html">Mentions légales</a>&emsp;<a href="confidentialite.html">Confidentialité</a></span></div></footer>
+
+<script src="api.js"></script>
+<script src="visu-merch.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const eur=c=>(c/100).toFixed(2).replace(".",",").replace(",00","")+" €";
+const nomArticle=(a,v)=>v&&!/noir/i.test(v)&&!new RegExp(v,"i").test(a)?`${a} ${v.toLowerCase()}`:a;
+let CAT={produits:[],livraisons:[],port:{base:0,sup:0},ouverte:false,paiement:false};
+let PANIER=lire();
+
+function lire(){try{const p=JSON.parse(localStorage.getItem("2sdr-panier")||"[]");return Array.isArray(p)?p.filter(l=>l&&l.id&&l.qte>0):[]}catch(e){return[]}}
+function ecrire(){try{localStorage.setItem("2sdr-panier",JSON.stringify(PANIER))}catch(e){}}
+function article(id){for(const p of CAT.produits){const t=p.tailles.find(t=>t.id===id);if(t)return{p,t}}return null}
+const nbArticles=()=>PANIER.reduce((s,l)=>s+l.qte,0);
+const sousTotal=()=>PANIER.reduce((s,l)=>{const a=article(l.id);return s+(a?Math.round(a.t.prix*100)*l.qte:0)},0);
+const vendable=()=>CAT.ouverte&&CAT.paiement;
+
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2400)}
+function majCompteur(anim){const n=nbArticles(),c=$("#compte");c.textContent=n;c.setAttribute("aria-label",n+(n>1?" articles":" article"));
+  if(anim){c.classList.remove("tic");void c.offsetWidth;c.classList.add("tic")}}
+
+/* ----- Catalogue ----- */
+function rendCatalogue(){
+  const g=$("#grille");
+  if(!CAT.produits.length){g.innerHTML=`<p class="vide-cat">Les articles arrivent bientôt. En attendant, écris-nous à <a href="mailto:contact@2sdr.fr">contact@2sdr.fr</a>.</p>`;return}
+  g.innerHTML=CAT.produits.map((p,i)=>{
+    const tout=p.tailles.every(t=>t.dispo<=0),unique=p.tailles.length===1&&p.tailles[0].taille==="Unique";
+    const prixMin=Math.min(...p.tailles.map(t=>t.prix)),prixMax=Math.max(...p.tailles.map(t=>t.prix));
+    const tailles=unique?"":`<fieldset class="tailles"><legend>Taille</legend>${p.tailles.map(t=>
+      `<input type="radio" name="t${i}" id="t${i}-${t.id}" value="${t.id}" ${t.dispo<=0?"disabled":""}><label for="t${i}-${t.id}" title="${t.dispo<=0?"Épuisé":""}">${esc(t.taille)}</label>`).join("")}<span class="reste" aria-live="polite"></span></fieldset>`;
+    return `<article class="carte" data-i="${i}">
+      <div class="visu">${visuMerch(p.article,p.var)}${tout?'<span class="epuise">Épuisé</span>':""}</div>
+      <div><h3>${esc(nomArticle(p.article,p.var))}</h3>${p.var?`<p class="var">${esc(p.var)}</p>`:""}</div>
+      <div class="prix">${prixMin===prixMax?"":"dès "}${eur(Math.round(prixMin*100))}</div>
+      ${tailles}
+      <button class="btn btn-rouge ajout" type="button" ${tout||!vendable()?"disabled":""}>${tout?"Épuisé":!vendable()?"Bientôt en vente":unique?"Ajouter au panier":"Choisis ta taille"}</button>
+    </article>`}).join("");
+  g.querySelectorAll(".carte").forEach(carte=>{
+    const p=CAT.produits[+carte.dataset.i],btn=carte.querySelector(".ajout"),reste=carte.querySelector(".reste");
+    const choisi=()=>{const r=carte.querySelector("input:checked");return r?+r.value:(p.tailles.length===1?p.tailles[0].id:null)};
+    carte.querySelectorAll("input[type=radio]").forEach(r=>r.addEventListener("change",()=>{
+      const t=p.tailles.find(x=>x.id===+r.value);
+      if(vendable()){btn.disabled=false;btn.textContent="Ajouter au panier"}
+      reste.textContent=t.dispo<=3?`Plus que ${t.dispo} en stock`:"";
+    }));
+    btn.addEventListener("click",()=>{
+      const id=choisi();if(!id)return;
+      const a=article(id),l=PANIER.find(x=>x.id===id),deja=l?l.qte:0;
+      if(deja+1>a.t.dispo)return toast(a.t.dispo?`Il n'en reste que ${a.t.dispo}`:"Cette taille est épuisée");
+      if(l)l.qte++;else PANIER.push({id,qte:1});
+      ecrire();majCompteur(true);rendPanier();
+      toast(`${nomArticle(a.p.article,a.p.var)}${a.t.taille!=="Unique"?" ("+a.t.taille+")":""} ajouté au panier`);
+    });
+  });
+}
+
+/* ----- Panier ----- */
+function rendPanier(){
+  const z=$("#lignes");
+  if(!PANIER.length){z.innerHTML=`<p class="t-vide">Ton panier est vide. Choisis un article et sa taille pour l'ajouter.</p>`}
+  else z.innerHTML=PANIER.map(l=>{const a=article(l.id);if(!a)return"";
+    return `<div class="ligne" data-id="${l.id}"><div class="mini">${visuMerch(a.p.article,a.p.var)}</div>
+      <div><b>${esc(nomArticle(a.p.article,a.p.var))}</b><small>${a.t.taille!=="Unique"?"Taille "+esc(a.t.taille):"Taille unique"} · ${eur(Math.round(a.t.prix*100))}</small>
+        <div class="qte"><button type="button" data-d="-1" aria-label="Retirer un">−</button><span>${l.qte}</span><button type="button" data-d="1" aria-label="Ajouter un" ${l.qte>=a.t.dispo?"disabled":""}>+</button></div>
+        <button class="retirer" type="button">Retirer</button></div>
+      <div class="pl">${eur(Math.round(a.t.prix*100)*l.qte)}</div></div>`}).join("");
+  $("#p-st").textContent=eur(sousTotal());
+  $("#vers-commande").disabled=!PANIER.length||!vendable();
+  majCompteur(false);
+  if(!$("#commande").hidden)rendRecap();
+}
+$("#lignes").addEventListener("click",e=>{
+  const ligne=e.target.closest(".ligne");if(!ligne)return;const id=+ligne.dataset.id,l=PANIER.find(x=>x.id===id);if(!l)return;
+  if(e.target.matches(".retirer"))PANIER=PANIER.filter(x=>x!==l);
+  else if(e.target.dataset.d){l.qte+=+e.target.dataset.d;if(l.qte<=0)PANIER=PANIER.filter(x=>x!==l)}
+  else return;
+  ecrire();rendPanier();
+});
+const tiroir=$("#panier");
+function ouvrirPanier(){if(tiroir.open)return;tiroir.classList.remove("ferme");tiroir.showModal()}
+function fermerPanier(){if(!tiroir.open)return;tiroir.classList.add("ferme");
+  const fin=()=>{tiroir.classList.remove("ferme");tiroir.close()};
+  tiroir.addEventListener("animationend",fin,{once:true});setTimeout(()=>tiroir.open&&tiroir.classList.contains("ferme")&&fin(),400)}
+$("#ouvrir-panier").onclick=ouvrirPanier;
+$("#fermer-panier").onclick=fermerPanier;
+tiroir.addEventListener("cancel",e=>{e.preventDefault();fermerPanier()});
+tiroir.addEventListener("click",e=>{if(e.target===tiroir)fermerPanier()});
+
+/* ----- Commande ----- */
+function livraisonChoisie(){const r=document.querySelector('input[name="livraison"]:checked');return r?r.value:""}
+function port(){if(livraisonChoisie()!=="poste")return 0;const n=nbArticles();return n?CAT.port.base+CAT.port.sup*(n-1):0}
+function rendRecap(){
+  $("#recap").innerHTML=PANIER.map(l=>{const a=article(l.id);return a?`<li><span>${l.qte} × ${esc(nomArticle(a.p.article,a.p.var))}${a.t.taille!=="Unique"?" "+esc(a.t.taille):""}</span><span>${eur(Math.round(a.t.prix*100)*l.qte)}</span></li>`:""}).join("");
+  const st=sousTotal(),pt=port();
+  $("#r-st").textContent=eur(st);$("#r-port").textContent=livraisonChoisie()==="poste"?eur(pt):"Gratuit";$("#r-total").textContent=eur(st+pt);
+  $("#payer").textContent=`Payer ${eur(st+pt)} avec HelloAsso`;
+}
+function rendRetraits(){
+  const fs=$("#retraits");
+  fs.innerHTML='<legend>Comment récupères-tu ta commande ?</legend>'+CAT.livraisons.map((l,i)=>`<label class="retrait"><input type="radio" name="livraison" value="${l.code}" ${CAT.livraisons.length===1?"checked":""}>
+    <span><b>${esc(l.libelle)}</b><small>${esc(l.code==="poste"?`${eur(CAT.port.base)} pour un article, puis ${eur(CAT.port.sup)} par article en plus.`:l.info||"")}</small></span>
+    <span class="cout">${l.code==="poste"?"":"Gratuit"}</span></label>`).join("");
+  fs.querySelectorAll("input").forEach(r=>r.addEventListener("change",()=>{$("#adresse").hidden=livraisonChoisie()!=="poste";rendRecap()}));
+  $("#adresse").hidden=livraisonChoisie()!=="poste";
+}
+$("#vers-commande").onclick=()=>{if(!PANIER.length)return;fermerPanier();$("#commande").hidden=false;rendRecap();
+  setTimeout(()=>{$("#commande").scrollIntoView({behavior:"smooth"});$("#f").elements.prenom.focus({preventScroll:true})},260)};
+$("#modifier").onclick=ouvrirPanier;
+$("#f").addEventListener("input",()=>{$("#err").textContent=""});
+$("#f").addEventListener("submit",async e=>{
+  e.preventDefault();const f=e.target.elements,err=$("#err"),btn=$("#payer");
+  const stop=(m,champ)=>{err.textContent=m;if(champ)champ.focus()};
+  if(!f.prenom.value.trim())return stop("Indique ton prénom.",f.prenom);
+  if(!f.nom.value.trim())return stop("Indique ton nom.",f.nom);
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim()))return stop("Saisis une adresse e-mail valide : c'est là qu'on t'envoie la confirmation.",f.email);
+  const liv=livraisonChoisie();if(!liv)return stop("Choisis comment tu récupères ta commande.");
+  if(liv==="poste"){if(!f.ligne1.value.trim())return stop("Indique l'adresse de livraison.",f.ligne1);
+    if(!/^\d{5}$/.test(f.cp.value.trim()))return stop("Le code postal doit faire 5 chiffres.",f.cp);
+    if(!f.ville.value.trim())return stop("Indique la ville.",f.ville)}
+  if(!f.cgv.checked)return stop("Coche la case pour accepter les conditions de vente.",f.cgv);
+  err.textContent="";btn.disabled=true;btn.textContent="Redirection vers le paiement…";
+  try{
+    const r=await api("/api/boutique/commande",{body:{prenom:f.prenom.value,nom:f.nom.value,email:f.email.value,tel:f.tel.value,livraison:liv,cgv:true,
+      adresse:{ligne1:f.ligne1.value,ligne2:f.ligne2.value,cp:f.cp.value,ville:f.ville.value},lignes:PANIER}});
+    try{sessionStorage.setItem("2sdr-commande",r.numero)}catch(x){}
+    location.href=r.paiement;
+  }catch(x){err.textContent=x.message;btn.disabled=false;rendRecap();if(x.status===409)charger()}
+});
+
+/* ----- Retour de paiement ----- */
+async function suivreCommande(numero,cle,erreur){
+  const z=$("#suivi");z.hidden=false;z.innerHTML=`<h2>Vérification…</h2><p>On vérifie ton paiement auprès de HelloAsso.</p>`;
+  let c=null;
+  for(let i=0;i<6;i++){
+    try{c=(await api(`/api/boutique/commande?commande=${encodeURIComponent(numero)}&k=${encodeURIComponent(cle)}${erreur?"&erreur=1":""}`)).commande}catch(x){z.innerHTML=`<h2>Introuvable</h2><p>${esc(x.message)}</p>`;return}
+    if(c.statut!=="attente"||erreur)break;
+    await new Promise(r=>setTimeout(r,2500));
+  }
+  const lignes=c.lignes.map(l=>`<li><span>${l.qte} × ${esc(l.article)}${l.taille!=="Unique"?" "+esc(l.taille):""}</span><span>${eur(l.pu*l.qte)}</span></li>`).join("")+(c.port?`<li><span>Envoi</span><span>${eur(c.port)}</span></li>`:"");
+  const recap=`<ul>${lignes}<li class="tot"><span>Total</span><span>${eur(c.total)}</span></li></ul>`;
+  if(["payee","prete","remise","expediee"].includes(c.statut)){
+    PANIER=[];ecrire();majCompteur(false);rendPanier();
+    const msg={payee:"Ta commande est payée. On la prépare.",prete:"Ta commande est prête.",remise:"Ta commande t'a été remise. Merci !",expediee:`Ta commande est partie par La Poste.${c.suivi?" Numéro de suivi : "+esc(c.suivi):""}`}[c.statut];
+    z.innerHTML=`<h2 class="ok">Merci ${esc(c.prenom)} !</h2><p class="num">Commande ${esc(c.numero)}</p><p>${msg} ${esc(c.livraison_libelle)}. Une confirmation t'est envoyée par e-mail : garde ton numéro de commande.</p>${recap}`;
+  }else if(c.statut==="attente"&&!erreur){
+    z.innerHTML=`<h2>Paiement en cours</h2><p class="num">Commande ${esc(c.numero)}</p><p>HelloAsso n'a pas encore confirmé ton paiement. Recharge cette page dans une minute. Si tu as abandonné le paiement, ton panier t'attend : tu peux recommencer.</p>
+      <div class="actions"><button class="btn btn-ligne" type="button" onclick="location.reload()">Actualiser</button></div>`;
+  }else{
+    z.innerHTML=`<h2>Paiement non abouti</h2><p class="num">Commande ${esc(c.numero)}</p><p>Aucun montant n'a été débité. Ton panier est toujours là : tu peux recommencer quand tu veux.</p>
+      <div class="actions"><button class="btn btn-rouge" type="button" id="reessayer">Revoir mon panier</button></div>`;
+    $("#reessayer").onclick=ouvrirPanier;
+  }
+  z.scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+/* ----- Chargement ----- */
+async function charger(){
+  try{CAT=await api("/api/boutique")}catch(e){$("#grille").innerHTML=`<p class="vide-cat">${esc(e.message)}</p>`;return}
+  // Le panier ne garde que ce qui existe encore, dans la limite du stock
+  PANIER=PANIER.map(l=>{const a=article(l.id);return a&&a.t.dispo>0?{id:l.id,qte:Math.min(l.qte,a.t.dispo)}:null}).filter(Boolean);ecrire();
+  $("#modes").innerHTML=CAT.livraisons.map(l=>`<span>${esc(l.libelle)}</span>`).join("")+(CAT.paiement?"<span>Paiement sécurisé HelloAsso</span>":"");
+  const b=$("#bandeau");
+  if(!CAT.ouverte){b.hidden=false;$("#bandeau-t").textContent="La boutique en ligne ouvre bientôt";$("#bandeau-p").textContent="Tu peux déjà découvrir les articles. En attendant l'ouverture, tout est en vente au stand merch le soir du festival."}
+  else if(!CAT.paiement){b.hidden=false;$("#bandeau-t").textContent="Paiement en ligne bientôt disponible";$("#bandeau-p").textContent="Le paiement en ligne est en cours de mise en place. Reviens dans quelques jours."}
+  else b.hidden=true;
+  rendCatalogue();rendRetraits();rendPanier();
+}
+const q=new URLSearchParams(location.search);
+charger().then(()=>{
+  if(q.get("commande")&&q.get("k"))suivreCommande(q.get("commande"),q.get("k"),q.get("erreur")==="1"||q.get("code")==="refused"||q.get("code")==="error");
+  else if(q.get("retour")==="panier"&&PANIER.length)ouvrirPanier();
+});
+</script>
+</body>
+</html>

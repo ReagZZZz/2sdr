@@ -54,6 +54,7 @@ footer a{text-decoration:none;margin:0 10px}footer a:hover{color:var(--blanc)}
     <thead><tr><th>Situation</th><th>Données</th><th>Pourquoi</th><th>Durée</th></tr></thead>
     <tbody>
       <tr><td>Espace bénévole</td><td>Nom, prénom, e-mail, téléphone, ville, pôles souhaités, disponibilités, taille de t-shirt, planning, repas, commande de textile, mot de passe (chiffré)</td><td>Organiser les équipes, les repas, le covoiturage et le textile du festival</td><td>Jusqu'à 3 ans après ta dernière participation, ou jusqu'à ta demande de suppression</td></tr>
+      <tr><td>Commandes de la boutique</td><td>Nom, prénom, e-mail, téléphone, adresse en cas d'envoi, articles commandés</td><td>Traiter, remettre ou envoyer ta commande. Le paiement est géré par HelloAsso, qui ne nous transmet pas tes coordonnées bancaires</td><td>10 ans (obligation comptable)</td></tr>
       <tr><td>Newsletter</td><td>E-mail, prénom</td><td>T'envoyer les 4 nouvelles de l'année, avec ton accord</td><td>Jusqu'à ta désinscription (lien dans chaque e-mail)</td></tr>
       <tr><td>Demande de mécénat</td><td>Structure, nom du contact, e-mail, téléphone, proposition</td><td>Répondre à ta proposition de soutien</td><td>3 ans après le dernier échange</td></tr>
       <tr><td>Dons</td><td>Nom ou raison sociale, adresse, montant, date</td><td>Établir le reçu fiscal et tenir la comptabilité, comme la loi l'impose</td><td>Durée légale de conservation des pièces comptables et fiscales</td></tr>
@@ -83,7 +84,7 @@ footer a{text-decoration:none;margin:0 10px}footer a:hover{color:var(--blanc)}
 <script src="api.js"></script>
 <script>
 // Coordonnées de l'association, renseignées dans la trésorerie
-api("/api/public").then(d=>{{const a=d.asso||{{}};document.querySelectorAll("[data-asso]").forEach(el=>{{const v=a[el.dataset.asso];if(v)el.textContent=v}})}}).catch(()=>{{}});
+api("/api/public").then(d=>{const a=d.asso||{};document.querySelectorAll("[data-asso]").forEach(el=>{const v=a[el.dataset.asso];if(v)el.textContent=v})}).catch(()=>{});
 </script>
 </body>
 </html>

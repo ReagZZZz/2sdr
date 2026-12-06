@@ -2,6 +2,7 @@
 // Cloudflare Worker + base D1 (binding DB). Les pages statiques sont dans /public.
 import { SEED } from "./seed.js";
 import { mailNewsletter, mailSimple } from "./mails.js";
+import { SCHEMA_BOUTIQUE, routeBoutique, venduEnLigne, caEnLigne } from "./boutique.js";
 
 const JOURS = [
   ["2027-10-25", "montage"], ["2027-10-26", "montage"], ["2027-10-27", "montage"], ["2027-10-28", "montage"], ["2027-10-29", "montage"],
@@ -61,7 +62,7 @@ const MIGRATIONS = [`ALTER TABLE benevoles ADD COLUMN responsabilite TEXT DEFAUL
 let pret = false;
 async function init(env) {
   if (pret) return;
-  await env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s)));
+  await env.DB.batch([...SCHEMA, SCHEMA_BOUTIQUE].map((s) => env.DB.prepare(s)));
   for (const m of MIGRATIONS) { try { await env.DB.prepare(m).run(); } catch (e) { /* déjà appliquée */ } }
   const ins = env.DB.prepare("INSERT OR IGNORE INTO docs (k, v) VALUES (?, ?)");
   await env.DB.batch(DOCS.map((k) => ins.bind(k, JSON.stringify(SEED[k]))));
@@ -289,6 +290,7 @@ async function routePublic(env) {
       acc[k].prix = Math.min(acc[k].prix || m.prix || 0, m.prix || acc[k].prix || 0);
       return acc;
     }, {})),
+    boutique: !!(params.boutique && params.boutique.ouverte),
     asso: { nom: asso.nom, adresse: asso.adresse, identifiant: asso.identifiant },
     groupes: groupes.map((g) => ({ nom: g.nom, type: g.type, heure: g.heure, duree: g.duree })).sort((a, b) => (a.heure || "").localeCompare(b.heure || "")),
   });
@@ -519,7 +521,7 @@ async function routeStocks(env, req, id, sous) {
   // Le responsable merch gère directement le stock merch de l'admin
   if (resp === "Merch") {
     const merch = await doc(env, "merch");
-    if (m === "GET") return json({ ok: true, resp, merch: true, articles: merch });
+    if (m === "GET") { const el = await venduEnLigne(env); return json({ ok: true, resp, merch: true, articles: merch.map((a) => ({ ...a, en_ligne: el[a.id] || 0 })) }); }
     if (m === "PUT" && id) {
       const a = merch.find((x) => x.id === id);
       if (!a) echec("Article introuvable.", 404);
@@ -657,7 +659,7 @@ async function routeTresorerie(env, req, url) {
     const { results: operations } = await env.DB.prepare("SELECT * FROM operations ORDER BY date DESC, id DESC").all();
     const { results: dons } = await env.DB.prepare("SELECT * FROM dons ORDER BY date DESC, id DESC").all();
     const D = await docs(env, ["budget", "asso", "merch"]);
-    const merchCA = D.merch.filter((x) => !x.staff).reduce((s, x) => s + (x.vendu || 0) * (x.prix || 0), 0);
+    const merchCA = D.merch.filter((x) => !x.staff).reduce((s, x) => s + (x.vendu || 0) * (x.prix || 0), 0) + (await caEnLigne(env));
     return json({ ok: true, qui: g.qui, admin: g.admin, operations, dons, budget: D.budget, asso: D.asso, merchCA });
   }
   if (p === "/api/tresorerie/budget" && m === "PUT") {
@@ -753,6 +755,7 @@ async function routeInstallation(env, req) {
 }
 async function etatAdmin(env) {
   const D = await docs(env, DOCS);
+  const enLigne = await venduEnLigne(env);
   const { results: bs } = await env.DB.prepare("SELECT * FROM benevoles ORDER BY id").all();
   const { results: cs } = await env.DB.prepare("SELECT id, email, prenom, source, date, statut FROM contacts ORDER BY id DESC").all();
   const { results: admins } = await env.DB.prepare("SELECT id, email, nom, pass_hash IS NOT NULL compte FROM admins ORDER BY id").all();
@@ -760,7 +763,7 @@ async function etatAdmin(env) {
   const { results: demandes } = await env.DB.prepare("SELECT * FROM demandes_mecenat ORDER BY id DESC").all();
   const { results: stocks } = await env.DB.prepare("SELECT * FROM stocks ORDER BY resp, nom COLLATE NOCASE").all();
   return {
-    benevoles: bs.map(versAdmin), besoins: D.besoins, merch: D.merch, groupes: D.groupes, inventaire: D.inventaire, params: D.params,
+    enLigne, benevoles: bs.map(versAdmin), besoins: D.besoins, merch: D.merch, groupes: D.groupes, inventaire: D.inventaire, params: D.params,
     newsletter: { contacts: cs, campagnes: D.campagnes }, responsabilites: D.responsabilites,
     mecenes: mecenes.map((m) => ({ ...m, actif: !!m.actif, logo: m.a_logo ? `/api/mecenes/${m.id}/logo?v=${m.maj}` : "" })), demandes, stocks,
     meta: { mail: mailActif(env), admins: admins.map((a) => ({ ...a, compte: !!a.compte })) },
@@ -773,6 +776,8 @@ async function routeSync(env, req) {
   // Documents (paramètres, besoins, merch, groupes, inventaire, campagnes)
   for (const [k, v] of Object.entries(d.docs || {})) {
     if (!DOCS.includes(k) || v == null) continue;
+    // Les réglages de la boutique ont leur propre écran : on garde la version enregistrée
+    if (k === "params" && typeof v === "object") { const actuel = await doc(env, "params"); if (actuel.boutique) v.boutique = actuel.boutique; else delete v.boutique; }
     st.push(env.DB.prepare("INSERT INTO docs (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(k, JSON.stringify(v)));
   }
   if (st.length) await env.DB.batch(st);
@@ -902,10 +907,15 @@ async function routeCampagne(env, req, id, action) {
 }
 
 /* ================= Aiguillage ================= */
+const OUTILS_BOUTIQUE = { json, echec, corps, txt, emailOk, jeton, base, freiner, noterEchec, doc, docs, envoyer, mailSimple, mailAdmins, adminConnecte };
 async function api(req, env, url) {
   const p = url.pathname.replace(/\/+$/, ""), m = req.method;
   if (p === "/api/desinscription") return routeDesinscription(env, req, url);
   if (p === "/api/public" && m === "GET") return routePublic(env);
+  if (p.startsWith("/api/boutique") || p.startsWith("/api/admin/boutique") || p === "/api/helloasso/notification") {
+    const rep = await routeBoutique(env, req, { pathname: p, searchParams: url.searchParams }, OUTILS_BOUTIQUE);
+    if (rep) return rep;
+  }
   // Inscriptions bénévoles en ligne fermées : les bénévoles sont ajoutés par l'équipe depuis l'admin
   if (p === "/api/inscription" && m === "POST") return json({ erreur: "Les inscriptions bénévoles en ligne sont fermées. Écris à contact@2sdr.fr." }, 410);
   if (p === "/api/newsletter" && m === "POST") return routeNewsletter(env, req);
@@ -945,7 +955,7 @@ function robots(site) {
   return `User-agent: *\nAllow: /\n${PRIVEES.map((p) => `Disallow: ${p}`).join("\n")}\nDisallow: /api/\n\nSitemap: ${site}/sitemap.xml\n`;
 }
 function sitemap(site) {
-  const pages = [["/", "weekly", "1.0"], ["/mecenat", "monthly", "0.6"], ["/mentions-legales", "yearly", "0.2"], ["/confidentialite", "yearly", "0.2"]];
+  const pages = [["/", "weekly", "1.0"], ["/boutique", "weekly", "0.8"], ["/mecenat", "monthly", "0.6"], ["/conditions-de-vente", "yearly", "0.2"], ["/mentions-legales", "yearly", "0.2"], ["/confidentialite", "yearly", "0.2"]];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages
     .map(([p, f, pr]) => `  <url><loc>${site}${p}</loc><changefreq>${f}</changefreq><priority>${pr}</priority></url>`)
     .join("\n")}\n</urlset>\n`;

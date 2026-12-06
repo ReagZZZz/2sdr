@@ -75,7 +75,7 @@ footer a{text-decoration:none;margin:0 10px}footer a:hover{color:var(--blanc)}
 <script src="api.js"></script>
 <script>
 // Coordonnées de l'association, renseignées dans la trésorerie
-api("/api/public").then(d=>{{const a=d.asso||{{}};document.querySelectorAll("[data-asso]").forEach(el=>{{const v=a[el.dataset.asso];if(v)el.textContent=v}})}}).catch(()=>{{}});
+api("/api/public").then(d=>{const a=d.asso||{};document.querySelectorAll("[data-asso]").forEach(el=>{const v=a[el.dataset.asso];if(v)el.textContent=v})}).catch(()=>{});
 </script>
 </body>
 </html>
